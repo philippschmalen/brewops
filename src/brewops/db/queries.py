@@ -5,13 +5,16 @@ from typing import Any
 
 
 def get_machines(conn: sqlite3.Connection) -> list[dict[str, Any]]:
-    rows = conn.execute("SELECT id, name, floor, has_telemetry FROM machines ORDER BY id")
+    rows = conn.execute(
+        "SELECT id, name, floor, has_telemetry FROM machines ORDER BY id"
+    )
     return [dict(r) | {"has_telemetry": bool(r["has_telemetry"])} for r in rows]
 
 
 def get_machine(conn: sqlite3.Connection, machine_id: int) -> dict[str, Any] | None:
     row = conn.execute(
-        "SELECT id, name, floor, has_telemetry FROM machines WHERE id = ?", (machine_id,)
+        "SELECT id, name, floor, has_telemetry FROM machines WHERE id = ?",
+        (machine_id,),
     ).fetchone()
     if row is None:
         return None
@@ -94,7 +97,9 @@ def get_stats(conn: sqlite3.Connection) -> dict[str, Any]:
     return {"total_brews": total, "per_drink": per_drink, "per_day": per_day}
 
 
-def get_machine_health(conn: sqlite3.Connection, machine_id: int) -> dict[str, Any] | None:
+def get_machine_health(
+    conn: sqlite3.Connection, machine_id: int
+) -> dict[str, Any] | None:
     """Machine card: brew activity plus maintenance history."""
     machine = get_machine(conn, machine_id)
     if machine is None:

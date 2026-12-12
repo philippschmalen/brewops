@@ -2,10 +2,9 @@
 
 import pytest
 
+from asgi_client import request
 from brewops.db.connection import connect
 from brewops.db.schema import init_db
-
-from asgi_client import request
 
 
 @pytest.fixture
@@ -22,6 +21,7 @@ def db(tmp_path, monkeypatch):
 def get_app():
     # imported lazily so the static mount reflects the frontend directory
     from brewops.api.main import app
+
     return app
 
 
@@ -46,6 +46,7 @@ def test_frontend_has_no_external_resources():
     # the SVG namespace is an identifier, not a fetched resource
     allowed = ("http://www.w3.org/2000/svg", "http://localhost")
     from brewops.api.main import FRONTEND_DIR
+
     for f in FRONTEND_DIR.iterdir():
         content = f.read_text(encoding="utf-8").lower()
         for a in allowed:

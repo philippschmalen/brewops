@@ -1,11 +1,10 @@
 import pytest
 
+from asgi_client import request
 from brewops.api.main import app
 from brewops.db.connection import connect
 from brewops.db.queries import insert_brew, insert_maintenance
 from brewops.db.schema import init_db
-
-from asgi_client import request
 
 
 @pytest.fixture
@@ -60,15 +59,22 @@ def test_drink_types(db):
 
 
 def test_post_brew_ok_and_visible_in_stats(db):
-    r = request(app, "POST", "/api/brews", {
-        "machine_id": 3,
-        "drink_type": "lungo",
-        "timestamp": "2026-06-05 14:30:00",
-    })
+    r = request(
+        app,
+        "POST",
+        "/api/brews",
+        {
+            "machine_id": 3,
+            "drink_type": "lungo",
+            "timestamp": "2026-06-05 14:30:00",
+        },
+    )
     assert r.status == 200, r.text
     assert r.json()["status"] == "logged"
 
-    row = db.execute("SELECT source, duration_s FROM brew_events WHERE machine_id = 3").fetchone()
+    row = db.execute(
+        "SELECT source, duration_s FROM brew_events WHERE machine_id = 3"
+    ).fetchone()
     assert row["source"] == "manual"
     assert row["duration_s"] is None
 
@@ -77,11 +83,16 @@ def test_post_brew_ok_and_visible_in_stats(db):
 
 
 def test_post_brew_accepts_html_form_timestamp(db):
-    r = request(app, "POST", "/api/brews", {
-        "machine_id": 1,
-        "drink_type": "espresso",
-        "timestamp": "2026-06-05T14:30",
-    })
+    r = request(
+        app,
+        "POST",
+        "/api/brews",
+        {
+            "machine_id": 1,
+            "drink_type": "espresso",
+            "timestamp": "2026-06-05T14:30",
+        },
+    )
     assert r.status == 200, r.text
     row = db.execute(
         "SELECT timestamp FROM brew_events ORDER BY id DESC LIMIT 1"
@@ -92,10 +103,34 @@ def test_post_brew_accepts_html_form_timestamp(db):
 @pytest.mark.parametrize(
     "payload,fragment",
     [
-        ({"machine_id": 99, "drink_type": "espresso", "timestamp": "2026-06-05 14:30:00"}, "unknown machine"),
-        ({"machine_id": 1, "drink_type": "unicorn_frappe", "timestamp": "2026-06-05 14:30:00"}, "unknown drink"),
-        ({"machine_id": 1, "drink_type": "espresso", "timestamp": "2099-01-01 00:00:00"}, "future"),
-        ({"machine_id": 1, "drink_type": "espresso", "timestamp": "yesterday-ish"}, "unparsable"),
+        (
+            {
+                "machine_id": 99,
+                "drink_type": "espresso",
+                "timestamp": "2026-06-05 14:30:00",
+            },
+            "unknown machine",
+        ),
+        (
+            {
+                "machine_id": 1,
+                "drink_type": "unicorn_frappe",
+                "timestamp": "2026-06-05 14:30:00",
+            },
+            "unknown drink",
+        ),
+        (
+            {
+                "machine_id": 1,
+                "drink_type": "espresso",
+                "timestamp": "2099-01-01 00:00:00",
+            },
+            "future",
+        ),
+        (
+            {"machine_id": 1, "drink_type": "espresso", "timestamp": "yesterday-ish"},
+            "unparsable",
+        ),
     ],
 )
 def test_post_brew_validation(db, payload, fragment):
@@ -105,16 +140,26 @@ def test_post_brew_validation(db, payload, fragment):
 
 
 def test_post_maintenance(db):
-    r = request(app, "POST", "/api/maintenance", {
-        "machine_id": 2,
-        "type": "descale",
-        "timestamp": "2026-06-06 09:00:00",
-        "note": "smelled funny",
-    })
+    r = request(
+        app,
+        "POST",
+        "/api/maintenance",
+        {
+            "machine_id": 2,
+            "type": "descale",
+            "timestamp": "2026-06-06 09:00:00",
+            "note": "smelled funny",
+        },
+    )
     assert r.status == 200
-    r = request(app, "POST", "/api/maintenance", {
-        "machine_id": 2,
-        "type": "exploded",
-        "timestamp": "2026-06-06 09:00:00",
-    })
+    r = request(
+        app,
+        "POST",
+        "/api/maintenance",
+        {
+            "machine_id": 2,
+            "type": "exploded",
+            "timestamp": "2026-06-06 09:00:00",
+        },
+    )
     assert r.status == 400

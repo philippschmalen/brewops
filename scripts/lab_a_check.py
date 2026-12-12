@@ -24,8 +24,14 @@ BASE = f"http://127.0.0.1:{PORT}"
 # Fields the health payload already had before this lab — a specialty added by
 # the participant is any *other* value that names a drink.
 BASE_HEALTH_FIELDS = {
-    "id", "name", "floor", "has_telemetry",
-    "brew_count", "last_brew", "last_maintenance", "recent_errors",
+    "id",
+    "name",
+    "floor",
+    "has_telemetry",
+    "brew_count",
+    "last_brew",
+    "last_maintenance",
+    "recent_errors",
 }
 
 
@@ -46,7 +52,8 @@ def start_app_if_needed() -> subprocess.Popen | None:
         return None
     proc = subprocess.Popen(
         [shutil.which("uv") or "uv", "run", "start"],
-        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
     )
     deadline = time.time() + 30
     while time.time() < deadline:
@@ -56,7 +63,9 @@ def start_app_if_needed() -> subprocess.Popen | None:
             break
         time.sleep(0.4)
     proc.terminate()
-    print("[FAIL] could not start the app — does `uv run start` work? Did you run `uv run seed`?")
+    print(
+        "[FAIL] could not start the app — does `uv run start` work? Did you run `uv run seed`?"
+    )
     sys.exit(1)
 
 
@@ -132,7 +141,9 @@ def main() -> int:
             if form is None:
                 print(f"[FAIL] {name}: no specialty in the health payload.")
                 print(f"       Expected its most-brewed drink, {label!r}, to appear in")
-                print(f"       /api/machines/{machine_id}. Add it in get_machine_health,")
+                print(
+                    f"       /api/machines/{machine_id}. Add it in get_machine_health,"
+                )
                 print("       then render it on the machine card in the frontend.")
                 return 1
             print(f"[OK] {name}: specialty = {label}")
@@ -142,8 +153,12 @@ def main() -> int:
         print()
         if showed_key_only:
             print("[TIP] The specialty is correct, but you're exposing the machine key")
-            print(f"      (e.g. 'espresso') rather than the display label ('Espresso') for:")
-            print(f"      {', '.join(showed_key_only)}. Consider showing the label people read.")
+            print(
+                "      (e.g. 'espresso') rather than the display label ('Espresso') for:"
+            )
+            print(
+                f"      {', '.join(showed_key_only)}. Consider showing the label people read."
+            )
             print()
         print("[DONE] Lab A complete! Now open http://localhost:8123 and confirm each")
         print("       machine card shows its Specialty — that's the part the API can't")

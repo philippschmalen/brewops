@@ -14,7 +14,22 @@ ingest = "brewops.ingest.cli:main_entry"
 seed = "brewops.ingest.cli:seed_entry"
 
 [dependency-groups]
-dev = ["pytest>=8.0"]
+dev = [
+    "pre-commit>=4.7.0",
+    "pytest>=8.0",
+    "ruff>=0.17.2",
+]
+
+[tool.ruff]
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends"]
 
 [build-system]
 requires = ["uv_build>=0.11,<0.13"]

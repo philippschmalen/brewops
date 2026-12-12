@@ -54,7 +54,9 @@ def test_stats_math(conn):
 
 def test_machine_health(conn):
     insert_brew(conn, 4, "espresso", "2026-06-01 08:00:00", 27.0, 92.0, "csv")
-    insert_maintenance(conn, 4, "descale", "2026-06-03 18:00:00", note="quarterly descale")
+    insert_maintenance(
+        conn, 4, "descale", "2026-06-03 18:00:00", note="quarterly descale"
+    )
     insert_maintenance(conn, 4, "error", "2026-06-04 09:15:00", error_code="E42")
     conn.commit()
 

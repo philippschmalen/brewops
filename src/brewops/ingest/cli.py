@@ -28,7 +28,9 @@ def _print_report(report: IngestReport) -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Ingest brew/maintenance CSV files.")
     parser.add_argument(
-        "path", nargs="?", default=str(DEFAULT_INBOX),
+        "path",
+        nargs="?",
+        default=str(DEFAULT_INBOX),
         help="CSV file or folder of CSVs (default: data/inbox)",
     )
     args = parser.parse_args(argv)

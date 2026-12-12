@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "type": "command",
+        "bash": "uv run python -I scripts/copilot_command_guard.py",
+        "cwd": ".",
+        "timeoutSec": 5
+      }
+    ]
+  }
+}

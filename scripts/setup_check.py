@@ -7,8 +7,8 @@ Verifies your environment end to end and prints your completion code.
 
 import json
 import shutil
-import subprocess
 import sqlite3
+import subprocess
 import sys
 import time
 import urllib.error
@@ -49,14 +49,18 @@ def check_python_and_uv() -> bool:
         f"running {sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}",
     )
     uv = shutil.which("uv")
-    report("uv on PATH", uv is not None, uv or "install from https://docs.astral.sh/uv/")
+    report(
+        "uv on PATH", uv is not None, uv or "install from https://docs.astral.sh/uv/"
+    )
     return version_ok and uv is not None
 
 
 def check_seed() -> bool:
     proc = subprocess.run(
         [shutil.which("uv") or "uv", "run", "seed"],
-        capture_output=True, text=True, timeout=120,
+        capture_output=True,
+        text=True,
+        timeout=120,
     )
     if proc.returncode != 0:
         return report("uv run seed", False, (proc.stderr or proc.stdout).strip()[:300])
@@ -70,13 +74,16 @@ def check_seed() -> bool:
 
 def check_api_smoke() -> bool:
     if api_is_brewops():
-        return report("API smoke test", True, f"found BrewOps already running on port {PORT}")
+        return report(
+            "API smoke test", True, f"found BrewOps already running on port {PORT}"
+        )
 
     # is something else squatting on the port?
     try:
         urllib.request.urlopen(BASE + "/", timeout=2)
         return report(
-            "API smoke test", False,
+            "API smoke test",
+            False,
             f"port {PORT} is in use by something that isn't BrewOps. "
             f"Stop whatever is on port {PORT} and rerun this check.",
         )
@@ -85,7 +92,8 @@ def check_api_smoke() -> bool:
 
     proc = subprocess.Popen(
         [shutil.which("uv") or "uv", "run", "start"],
-        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
     )
     try:
         deadline = time.time() + 30
@@ -93,13 +101,18 @@ def check_api_smoke() -> bool:
             if api_is_brewops():
                 stats = get_json("/api/stats")
                 return report(
-                    "API smoke test", True,
+                    "API smoke test",
+                    True,
                     f"started app, /api/stats reports {stats['total_brews']} brews",
                 )
             if proc.poll() is not None:
-                return report("API smoke test", False, "app exited before it became reachable")
+                return report(
+                    "API smoke test", False, "app exited before it became reachable"
+                )
             time.sleep(0.4)
-        return report("API smoke test", False, "app did not become reachable within 30s")
+        return report(
+            "API smoke test", False, "app did not become reachable within 30s"
+        )
     finally:
         if proc.poll() is None:
             proc.terminate()
@@ -113,12 +126,17 @@ def check_marker() -> bool:
     marker = Path("data") / ".setup-marker"
     if not marker.exists():
         return report(
-            "marker file", False,
+            "marker file",
+            False,
             "data/.setup-marker is missing — it should contain the name of the "
             "model that ran this check (this proves your agent can edit files)",
         )
     content = marker.read_text(encoding="utf-8").strip()
-    return report("marker file", bool(content), f"contains: {content[:60]}" if content else "file is empty")
+    return report(
+        "marker file",
+        bool(content),
+        f"contains: {content[:60]}" if content else "file is empty",
+    )
 
 
 def main() -> int:

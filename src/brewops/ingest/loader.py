@@ -29,7 +29,9 @@ class IngestReport:
     files: int = 0
     brews_loaded: int = 0
     maintenance_loaded: int = 0
-    rejected: list[tuple[str, int, str]] = field(default_factory=list)  # (file, line, reason)
+    rejected: list[tuple[str, int, str]] = field(
+        default_factory=list
+    )  # (file, line, reason)
     skipped_files: list[str] = field(default_factory=list)
 
 
@@ -51,7 +53,9 @@ def _known_drinks(conn: sqlite3.Connection) -> set[str]:
     return {row["name"] for row in conn.execute("SELECT name FROM drink_types")}
 
 
-def ingest_file(conn: sqlite3.Connection, path: Path, report: IngestReport, now: datetime) -> None:
+def ingest_file(
+    conn: sqlite3.Connection, path: Path, report: IngestReport, now: datetime
+) -> None:
     name = path.name.lower()
     if name.startswith("brews"):
         kind, source = "brew", "csv"
@@ -129,13 +133,20 @@ def _load_row(
             INSERT INTO maintenance_events (machine_id, type, timestamp, note, error_code)
             VALUES (?, ?, ?, ?, ?)
             """,
-            (machine_id, mtype, timestamp, (row.get("note") or "").strip() or None,
-             (row.get("error_code") or "").strip() or None),
+            (
+                machine_id,
+                mtype,
+                timestamp,
+                (row.get("note") or "").strip() or None,
+                (row.get("error_code") or "").strip() or None,
+            ),
         )
     return None
 
 
-def ingest_path(conn: sqlite3.Connection, path: Path, now: datetime | None = None) -> IngestReport:
+def ingest_path(
+    conn: sqlite3.Connection, path: Path, now: datetime | None = None
+) -> IngestReport:
     """Ingest a CSV file, or every CSV in a folder (sorted, for determinism)."""
     now = now or datetime.now()
     report = IngestReport()

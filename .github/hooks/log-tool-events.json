@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "hooks": {
+    "postToolUse": [
+      {
+        "type": "command",
+        "bash": "uv run --no-project python scripts/log_tool_event.py",
+        "powershell": "uv run --no-project python scripts/log_tool_event.py",
+        "cwd": ".",
+        "timeoutSec": 10
+      }
+    ],
+    "postToolUseFailure": [
+      {
+        "type": "command",
+        "bash": "uv run --no-project python scripts/log_tool_event.py",
+        "powershell": "uv run --no-project python scripts/log_tool_event.py",
+        "cwd": ".",
+        "timeoutSec": 10
+      }
+    ]
+  }
+}

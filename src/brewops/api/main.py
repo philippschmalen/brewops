@@ -101,8 +101,13 @@ def log_brew(brew: BrewIn, conn: sqlite3.Connection = Depends(get_db)):
         raise HTTPException(400, f"unknown drink_type {brew.drink_type!r}")
     timestamp = parse_timestamp(brew.timestamp)
     brew_id = queries.insert_brew(
-        conn, brew.machine_id, brew.drink_type, timestamp,
-        brew.duration_s, brew.temp_c, source="manual",
+        conn,
+        brew.machine_id,
+        brew.drink_type,
+        timestamp,
+        brew.duration_s,
+        brew.temp_c,
+        source="manual",
     )
     conn.commit()
     return {"id": brew_id, "status": "logged"}

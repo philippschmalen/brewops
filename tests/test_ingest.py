@@ -37,7 +37,9 @@ def test_happy_path_brews(conn, tmp_path):
 
 def test_manual_file_gets_manual_source(conn, tmp_path):
     f = tmp_path / "manual_log_export.csv"
-    f.write_text(BREW_HEADER + "3,lungo,2026-06-01 10:00:00,38.0,90.0\n", encoding="utf-8")
+    f.write_text(
+        BREW_HEADER + "3,lungo,2026-06-01 10:00:00,38.0,90.0\n", encoding="utf-8"
+    )
     report = ingest_path(conn, f, now=NOW)
     assert report.brews_loaded == 1
     row = conn.execute("SELECT source FROM brew_events").fetchone()
@@ -48,12 +50,12 @@ def test_malformed_rows_rejected_but_file_continues(conn, tmp_path):
     f = tmp_path / "brews_bad.csv"
     f.write_text(
         BREW_HEADER
-        + "99,espresso,2026-06-01 08:00:00,27.5,92.0\n"   # unknown machine
+        + "99,espresso,2026-06-01 08:00:00,27.5,92.0\n"  # unknown machine
         + "1,unicorn_frappe,2026-06-01 08:05:00,27.5,92.0\n"  # unknown drink
-        + "1,espresso,junk,27.5,92.0\n"                    # bad timestamp
-        + "1,espresso,2027-01-01 08:00:00,27.5,92.0\n"     # future timestamp
-        + "1,espresso,2026-06-01 08:10:00,zero,92.0\n"     # bad numeric
-        + "1,espresso,2026-06-01 08:15:00,27.5,92.0\n",    # good
+        + "1,espresso,junk,27.5,92.0\n"  # bad timestamp
+        + "1,espresso,2027-01-01 08:00:00,27.5,92.0\n"  # future timestamp
+        + "1,espresso,2026-06-01 08:10:00,zero,92.0\n"  # bad numeric
+        + "1,espresso,2026-06-01 08:15:00,27.5,92.0\n",  # good
         encoding="utf-8",
     )
     report = ingest_path(conn, f, now=NOW)
