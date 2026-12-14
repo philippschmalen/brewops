@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BrewOps</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body data-view="reception">
+  <header>
+    <h1>BrewOps</h1>
+    <p class="tagline">Office coffee fleet — telemetry &amp; operations</p>
+  </header>
+
+  <main>
+    <section id="dashboard">
+      <div class="stat-tiles">
+        <div class="tile">
+          <span class="tile-number" id="total-brews">–</span>
+          <span class="tile-label">brews total</span>
+        </div>
+        <div class="tile">
+          <span class="tile-number" id="brews-today">–</span>
+          <span class="tile-label">brews on last active day</span>
+        </div>
+        <div class="tile">
+          <span class="tile-number" id="machine-count">–</span>
+          <span class="tile-label">machines</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Per drink</h2>
+        <div id="drink-bars"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Brews over time</h2>
+        <svg id="timeline" viewBox="0 0 600 130" preserveAspectRatio="none" role="img"
+             aria-label="Brews per day"></svg>
+      </div>
+
+      <div class="panel">
+        <h2>Machines</h2>
+        <div id="machine-cards" class="cards"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
