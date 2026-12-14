@@ -49,12 +49,22 @@ function renderTimeline(perDay) {
   });
 }
 
-function renderMachineCards(healths) {
+const isReception = document.body.dataset.view === "reception";
+const RECEPTION_REFRESH_MS = 60000;
+
+function renderMachineCards(healths, showUpkeep = true) {
   const container = document.getElementById("machine-cards");
   container.innerHTML = "";
   for (const m of healths) {
     const card = document.createElement("div");
     card.className = "card";
+    if (!showUpkeep) {
+      card.innerHTML = `
+      <h3>${m.name}</h3>
+      <p>${m.brew_count} brews · last ${m.last_brew ? m.last_brew.slice(0, 16) : "never"}</p>`;
+      container.appendChild(card);
+      continue;
+    }
     const maintenance = m.last_maintenance
       ? `${m.last_maintenance.type} on ${m.last_maintenance.timestamp.slice(0, 10)}`
       : "none on record";
@@ -84,7 +94,7 @@ async function loadDashboard() {
   const machines = await fetchJSON("/api/machines");
   document.getElementById("machine-count").textContent = machines.length;
   const healths = await Promise.all(machines.map((m) => fetchJSON(`/api/machines/${m.id}`)));
-  renderMachineCards(healths);
+  renderMachineCards(healths, !isReception);
 }
 
 // ---- forms ----
@@ -156,4 +166,8 @@ loadDashboard().catch((error) => {
   document.getElementById("total-brews").textContent = "!";
   console.error("Dashboard failed to load:", error);
 });
-setupForms().catch((error) => console.error("Form setup failed:", error));
+if (isReception) {
+  setInterval(() => loadDashboard().catch((error) => console.error("Refresh failed:", error)), RECEPTION_REFRESH_MS);
+} else {
+  setupForms().catch((error) => console.error("Form setup failed:", error));
+}

@@ -33,6 +33,20 @@ def test_index_served(db):
     assert "Log maintenance" in r.text
 
 
+def test_reception_screen_has_no_forms(db):
+    r = request(get_app(), "GET", "/reception.html")
+    assert r.status == 200
+    assert 'data-view="reception"' in r.text
+    assert "<form" not in r.text
+    assert "Log a brew" not in r.text
+    assert "Log maintenance" not in r.text
+
+
+def test_staff_dashboard_is_not_reception(db):
+    r = request(get_app(), "GET", "/")
+    assert "data-view" not in r.text
+
+
 def test_static_assets_served(db):
     js = request(get_app(), "GET", "/app.js")
     assert js.status == 200
